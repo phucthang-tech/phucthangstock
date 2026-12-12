@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Độ rộng thị trường Việt Nam: % mã trên MA20, MA50</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--cds-gap-lg:18px;--cds-gap-md:12px;--cds-gap-sm:8px;--cds-pad-lg:16px;--cds-radius:8px;
 --color-fg:#17181a;--color-fg-muted:#5d6168;--color-bg:#f6f6f4;--color-panel:#fff;--color-border-line:#e2e2de;
@@ -19,7 +22,7 @@ body{margin:0 auto;max-width:980px;padding:20px 16px 40px;background:var(--color
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script>
 let DATA={status:'loading',data:[]};
-window.dash={colors:['#2a78d6','#e8622c','#1f9d6b'],f:{},data:()=>DATA,
+window.dash={colors:['var(--s1)','var(--s2)','var(--s3)'],f:{},data:()=>DATA,
   draw(n,fn){if(fn)this.f[n]=fn;const g=this.f[n];if(g)document.querySelectorAll('[data-draw="'+n+'"]').forEach(g);}};
 const redrawAll=()=>Object.keys(dash.f).forEach(n=>dash.draw(n));
 window.addEventListener('DOMContentLoaded',()=>fetch('page.json',{cache:'no-cache'})
@@ -28,6 +31,11 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
 </script>
 </head>
 <body>
+<div class="top"><div class="top-in">
+<a class="logo" href="#"><span class="mark">PT</span>Phúc Thắng Stock</a>
+<nav aria-label="Mục"><a href="#bieu-do">Độ rộng</a><a href="#qua-ban">Quá bán</a><a href="#vnindex">VN-Index và ExVin</a><a href="#bang">Số liệu</a></nav>
+<button type="button" id="theme" aria-label="Đổi giao diện sáng, tối">◐</button>
+</div></div>
 <style>
 .br{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .br h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
@@ -57,7 +65,8 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
 </style>
 <div class="br">
   <header>
-    <h1>Độ rộng thị trường Việt Nam</h1>
+    <div class="eyebrow">Chứng khoán Việt Nam · Cập nhật 15h30</div>
+    <h1>Độ rộng <span class="hl">thị trường</span>.</h1>
     <p>Phiên <b data-draw="day">—</b>: <b data-draw="p20">—</b> số mã trên MA20 và <b data-draw="p50">—</b> trên MA50. Vùng: <b data-draw="zone">—</b>.</p>
     <p class="br-muted">300 mã có giá trị khớp lệnh trung bình 20 phiên cao nhất, chọn lại mỗi phiên. Không tính thỏa thuận.</p>
   </header>
@@ -319,6 +328,48 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
     const from = document.getElementById('br-from').value, to = document.getElementById('br-to').value;
     if (from && to && full().filter(x => x.date >= from && x.date <= to).length >= 2) setWindow(from, to);
   }));
+</script>
+<style>
+:root{--color-bg:#061323;--color-panel:#0e2139;--color-fg:#efe7d4;--color-fg-muted:#9eabbc;--color-border-line:#1e3350;--control:#61799c;--jade:#35be8e;--jade-ink:#5ed3a7;--on-jade:#061323;
+--s1:#2fae82;--s2:#d9734a;--s3:#a87fd6;--star:rgba(239,231,212,.22);--glow1:rgba(30,51,80,.55);--glow2:rgba(14,42,58,.5);
+--cds-text-secondary:#9eabbc;--cds-chart-grid:#1b2f4a;--cds-chart-reference:#61799c;--cds-chart-axis:#61799c;--cds-surface-popover:#13294a;--cds-border:#2c466a;--cds-shadow-popover:0 8px 24px rgba(0,0,0,.45);
+--font-anthropic-sans:"Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;--font-anthropic-serif:"Fraunces",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+--cds-radius:14px;--cds-gap-lg:22px;--cds-pad-lg:20px;color-scheme:dark}
+:root[data-theme="light"]{--color-bg:#f4eee1;--color-panel:#fbf8f1;--color-fg:#0b1a2e;--color-fg-muted:#4a576b;--color-border-line:#d9cfb9;--control:#857b69;--jade-ink:#0e7556;
+--s1:#0e8a63;--s2:#c4572f;--s3:#7b55b8;--star:rgba(11,26,46,.14);--glow1:rgba(14,117,86,.08);--glow2:rgba(235,227,208,.7);
+--cds-text-secondary:#4a576b;--cds-chart-grid:#e8dfcb;--cds-chart-reference:#a69c87;--cds-chart-axis:#857b69;--cds-surface-popover:#fffdf8;--cds-border:#d9cfb9;--cds-shadow-popover:0 6px 18px rgba(11,26,46,.14);color-scheme:light}
+html{scroll-behavior:smooth}
+body{max-width:none;padding:0;font:15px/1.6 var(--font-anthropic-sans);color:var(--color-fg);background:var(--color-bg);
+background-image:radial-gradient(1100px 620px at 14% 0%,var(--glow1),transparent 70%),radial-gradient(900px 560px at 90% 30%,var(--glow2),transparent 70%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--star) 1px,transparent 1.6px),radial-gradient(var(--star) 1px,transparent 1.4px);background-size:137px 149px,211px 197px;background-position:20px 40px,90px 110px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--color-bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--color-border-line)}
+.top-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--color-fg);text-decoration:none;white-space:nowrap}
+.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--jade);color:var(--on-jade);font:600 14px var(--font-anthropic-serif)}
+.top nav{display:flex;gap:18px;margin-left:auto;overflow-x:auto;white-space:nowrap}
+.top nav a{color:var(--color-fg-muted);text-decoration:none;font-weight:500;font-size:14px}.top nav a:hover{color:var(--jade-ink)}
+#theme{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer;font-size:17px}
+.br{max-width:1040px;margin:0 auto;padding:46px 20px 60px}
+.br section,.br #bang{scroll-margin-top:80px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--color-fg-muted);margin-bottom:14px}
+.br h1{font:600 clamp(36px,7vw,58px)/1.08 var(--font-anthropic-serif);letter-spacing:-.02em;margin:0 0 18px}
+.hl{padding:0 .1em;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--jade) 52%,transparent) 62% 94%,transparent 94%);border-radius:3px}
+.br header p{font-size:17px}.br header p.br-muted{font-size:14px}
+.br h2{font:600 24px/1.25 var(--font-anthropic-serif);margin-bottom:12px}
+.br-tiles{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-lg)}
+.br-card{border-radius:var(--cds-radius)}
+.br-tiles .br-card{font-weight:500}
+.br-big{font:600 36px/1.25 var(--font-anthropic-serif);color:var(--jade-ink)}
+.br-seg{border-color:var(--control);border-radius:10px}
+.br-seg button{padding:8px 16px;font-weight:600;font-size:14px}
+.br-seg button[aria-pressed="true"]{background:var(--jade);color:var(--on-jade)}
+.br-date{border-color:var(--control);border-radius:10px;padding:6px 10px}
+.br-plot svg text,.br-plot2 svg text{font-family:var(--mono);font-size:11px}
+.br th{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--color-fg-muted);position:sticky;top:0;background:var(--color-panel)}
+@media (max-width:640px){.top-in{flex-wrap:wrap;gap:8px}.top nav{order:3;width:100%;margin:0;gap:14px}#theme{margin-left:auto}.br{padding:28px 14px 40px}}
+</style>
+<script>
+document.getElementById('theme').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}});
 </script>
 </body>
 </html>
