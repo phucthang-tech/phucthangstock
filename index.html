@@ -104,6 +104,7 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
   <section class="br-card" id="qua-ban" data-embeddable>
     <h2>Tỷ lệ mã quá bán</h2>
     <div class="br-plot" data-draw="qbchart" data-source="breadth"></div>
+    <p class="br-muted">Vùng tô xanh: trên 70% số mã quá bán. Vùng tô đỏ: dưới 10%.</p>
   </section>
   <section class="br-card" id="vnindex" data-embeddable>
     <h2>VN-Index và ExVin: thay đổi so với đầu khoảng đang xem</h2>
@@ -272,6 +273,17 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
     (opt.refs || []).forEach(t => svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '5 4'));
     const k = Math.max(2, Math.floor((w - m.l - m.r) / 120)), step = Math.max(1, Math.ceil((data.length + p.l + p.r) / k));
     for (let i = data.length - 1; i >= 0; i -= step) svg.append('text').attr('x', x(i)).attr('y', h - 6).attr('text-anchor', i === data.length - 1 && !p.r ? 'end' : 'middle').text(label(data[i].date));
+    // tô vùng cao trào: phần đường vượt trên ngưỡng cao (xanh) hoặc xuống dưới ngưỡng thấp (đỏ)
+    if (opt.zones) [['hi', opt.zones.hi, 100, '#2e9e6b'], ['lo', opt.zones.lo, 0, '#e05252']].forEach(([k, level, edge, color]) => {
+      const id = 'br-' + el.dataset.draw + '-' + k, top = Math.min(y(level), y(edge)), tall = Math.abs(y(edge) - y(level));
+      const defs = svg.append('defs');
+      defs.append('clipPath').attr('id', id + 'c').append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', top).attr('height', tall);
+      const g = defs.append('linearGradient').attr('id', id).attr('gradientUnits', 'userSpaceOnUse').attr('x1', 0).attr('x2', 0).attr('y1', y(edge)).attr('y2', y(level));
+      g.append('stop').attr('offset', 0).attr('stop-color', color).attr('stop-opacity', 0.95);
+      g.append('stop').attr('offset', 1).attr('stop-color', color).attr('stop-opacity', 0.6);
+      svg.append('path').datum(data).attr('clip-path', 'url(#' + id + 'c)').attr('fill', 'url(#' + id + ')')
+        .attr('d', d3.area().x((d, i) => x(i)).y0(y(level)).y1(d => y(d[series[0].f])));
+    });
     series.forEach(s => {
       svg.append('path').datum(data).attr('fill', 'none').attr('stroke-width', data.length > 400 ? 1.2 : 2).style('stroke', s.c).attr('d', d3.line().x((d, i) => x(i)).y(d => y(d[s.f])));
       if (data.length < 40) data.forEach((d, i) => svg.append('circle').attr('cx', x(i)).attr('cy', y(d[s.f])).attr('r', 3).style('fill', s.c));
@@ -299,7 +311,7 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
   }
 
   dash.draw('chart', el => lineChart(el, [{ f: 'ma20', c: C20, name: 'Trên MA20' }, { f: 'ma50', c: C50, name: 'Trên MA50' }], { h: 300, domain: [0, 100], ticks: 5, fmt: v => v + '%', refs: [30, 50], aria: 'Đường tỷ lệ mã trên MA20 và MA50 theo thời gian' }));
-  dash.draw('qbchart', el => lineChart(el, [{ f: 'qb', c: dash.colors[2], name: 'Quá bán' }], { h: 300, domain: [0, 100], ticks: 5, fmt: v => v + '%', aria: 'Đường tỷ lệ mã quá bán theo thời gian' }));
+  dash.draw('qbchart', el => lineChart(el, [{ f: 'qb', c: dash.colors[2], name: 'Quá bán' }], { h: 300, domain: [0, 100], ticks: 5, fmt: v => v + '%', refs: [10, 70], zones: { hi: 70, lo: 10 }, aria: 'Đường tỷ lệ mã quá bán theo thời gian' }));
   document.querySelectorAll('.br-kv').forEach(e => e.style.background = C20);
   document.querySelectorAll('.br-kx').forEach(e => e.style.background = C50);
   dash.draw('vnchart', el => lineChart(el, [{ f: 'v', c: C20, name: 'VN-Index' }, { f: 'e', c: C50, name: 'ExVin' }], { h: 300, ticks: 5, fmt: v => (v > 0 ? '+' : '') + num(v) + '%', refs: [0], data: rebased, aria: 'VN-Index và ExVin, phần trăm thay đổi so với đầu khoảng' }));
