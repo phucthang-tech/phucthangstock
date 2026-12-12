@@ -34,7 +34,7 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
 <body>
 <div class="top"><div class="top-in">
 <a class="logo" href="#do-rong"><img class="pt" src="logo.png" alt="" width="52" height="52">Phúc Thắng Stock</a>
-<nav aria-label="Mục"><a href="#do-rong">Độ rộng</a><a href="#muc-qua-ban">Quá bán</a><a href="#muc-vnindex">VN-Index và ExVin</a><a href="#muc-so-lieu">Số liệu</a></nav>
+<nav aria-label="Mục"><a href="#do-rong">Độ rộng</a><a href="#dong-tien">Dòng tiền</a><a href="#muc-qua-ban">Quá bán</a><a href="#muc-vnindex">VN-Index và ExVin</a><a href="#muc-so-lieu">Số liệu</a></nav>
 <button type="button" id="theme" aria-label="Đổi giao diện sáng, tối">◐</button>
 </div></div>
 <style>
@@ -379,6 +379,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <script>
 document.getElementById('theme').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}});
 </script>
+<div class="br flow" id="flow" hidden>
+  <div class="eyebrow">Chứng khoán Việt Nam · Cập nhật 15h30</div>
+  <h1>Dòng tiền <span class="hl">nhóm ngành</span>.</h1>
+  <p id="flow-sum">Đang tải số liệu…</p>
+  <p class="br-muted">Cột: % số mã trong ngành nằm trên MA20. Hệ số tiền: tỷ trọng khớp lệnh của ngành hôm nay chia cho trung bình 20 phiên trước. Hướng: (giá trị mã tăng − giá trị mã giảm) / giá trị ngành.</p>
+  <p class="br-muted fl-key"><span><i class="vao"></i>Tiền vào: hệ số từ 1,1 và hướng từ +10%</span><span><i class="ban"></i>Bán mạnh: hệ số từ 1,1 và hướng từ −10%</span><span><i class="tb"></i>Bình thường</span><span><i class="it"></i>Ít tiền: hệ số từ 0,9 trở xuống</span><span><i class="nho"></i>Quá nhỏ: dưới 0,5% thị trường</span></p>
+  <div class="fl-grid" id="flow-grid"></div>
+  <section class="br-card">
+    <h2>Danh sách mã từng ngành</h2>
+    <div class="fl-scroll"><table class="fl-table" id="flow-table"></table></div>
+    <p class="br-muted">Danh sách do Phúc Thắng Stock chọn; một mã có thể thuộc hai ngành. Chỉ tính khớp lệnh. Số liệu ước lượng, chưa kiểm chứng khả năng dự báo, không phải khuyến nghị đầu tư.</p>
+  </section>
+</div>
 <div class="br soon" id="soon" hidden>
   <div class="eyebrow">Phúc Thắng Stock</div>
   <h1 id="soon-title"></h1>
@@ -386,19 +399,49 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
 </div>
 <style>
 .br[hidden]{display:none}
+.fl-key{display:flex;flex-wrap:wrap;gap:6px 18px}
+.fl-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--c)}
+.vao{--c:#2fae82}.ban{--c:#e05252}.tb{--c:#d9a441}.it{--c:#7f8ca3}.nho{--c:#4d586b}.all{--c:#a87fd6}
+.fl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin:var(--cds-gap-lg) 0}
+.fl-tile{border:1px solid var(--color-border-line);border-radius:12px;padding:10px;text-align:center;min-width:0}
+.fl-tile .br-muted{font-size:12px;margin:2px 0 0}
+.fl-name{font-weight:700;font-size:14px;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.fl-bar{position:relative;height:120px;border-radius:8px;background:rgba(127,140,163,.16);overflow:hidden;margin:6px 0}
+.fl-fill{position:absolute;left:0;right:0;bottom:0;background:var(--c)}
+.fl-bar span{position:absolute;left:0;right:0;top:6px;font-weight:700}
+.fl-tag{font-weight:700;font-size:13px;border-bottom:3px solid var(--c);padding-bottom:3px}
+.fl-scroll{overflow-x:auto}
+.fl-table{border-collapse:collapse;width:100%;font-size:13px}
+.fl-table th,.fl-table td{border-bottom:1px solid var(--color-border-line);padding:6px 8px;text-align:right;white-space:nowrap}
+.fl-table th:first-child,.fl-table td:first-child,.fl-table th:last-child,.fl-table td.codes{text-align:left}
+.fl-table td.codes{white-space:normal;min-width:220px}
 .top nav a[aria-current="page"]{color:var(--jade-ink);font-weight:700}
 .br-bar:first-of-type{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-lg)}
 </style>
 <script>
-(()=>{const links=[...document.querySelectorAll('.top nav a')],main=document.querySelector('.br:not(.soon)'),soon=document.getElementById('soon');
+(()=>{const links=[...document.querySelectorAll('.top nav a')],main=document.querySelector('.br:not(.soon):not(.flow)'),flow=document.getElementById('flow'),soon=document.getElementById('soon');
   function show(){
     const tab=links.find(a=>a.hash===location.hash&&a.hash!=='#do-rong');
     links.forEach(a=>{const on=a===(tab||links[0]);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-    const was=main.hidden;main.hidden=!!tab;soon.hidden=!tab;
+    const isFlow=location.hash==='#dong-tien';
+    const was=main.hidden;main.hidden=!!tab;flow.hidden=!isFlow;soon.hidden=!tab||isFlow;
     if(tab){document.getElementById('soon-title').textContent=tab.textContent;window.scrollTo(0,0)}
     else if(was){redrawAll();window.scrollTo(0,0)}
   }
   window.addEventListener('hashchange',show);show();
+  const LABEL={vao:'Tiền vào',ban:'Bán mạnh',tb:'Bình thường',it:'Ít tiền',nho:'Quá nhỏ'},ORDER=['vao','ban','tb','it','nho'];
+  const num=(v,d=0)=>v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const sign=v=>(v>0?'+':'')+v+'%';
+  fetch('dongtien.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    const day=d.date.split('-').reverse().join('/'),t=d.tong,pct=(a,b)=>b?Math.round(100*a/b):0;
+    document.getElementById('flow-sum').innerHTML='Phiên <b>'+day+'</b>: khớp lệnh toàn thị trường <b>'+num(t.giatri)+' tỷ</b> (trung bình 20 phiên '+num(t.giatri20)+' tỷ), hướng <b>'+sign(t.huong)+'</b>.';
+    const rows=d.nganh.slice().sort((a,b)=>ORDER.indexOf(a.trangthai)-ORDER.indexOf(b.trangthai)||b.heso-a.heso);
+    const tile=(name,above,total,cls,l1,l2,title)=>{const p=pct(above,total);return '<div class="fl-tile '+cls+'" title="'+title+'"><div class="fl-name">'+name+'</div><div class="fl-bar"><div class="fl-fill" style="height:'+p+'%"></div><span>'+p+'%</span></div><div class="fl-tag">'+l1+'</div><div class="br-muted">'+l2+'</div></div>'};
+    document.getElementById('flow-grid').innerHTML=tile('TỔNG',t.tren,t.tong,'all',t.tren+'/'+t.tong+' mã','Hướng '+sign(t.huong),'Các mã trong danh sách ngành')
+      +rows.map(r=>tile(r.ten,r.tren,r.tong,r.trangthai,LABEL[r.trangthai],'Tiền ×'+num(r.heso,2)+' · Hướng '+sign(r.huong),r.ma.join(', '))).join('');
+    document.getElementById('flow-table').innerHTML='<thead><tr><th>Ngành</th><th>Trên MA20</th><th>Tỷ trọng</th><th>TB 20 phiên</th><th>Khớp lệnh (tỷ)</th><th>Mã</th></tr></thead><tbody>'
+      +rows.map(r=>'<tr><td>'+r.ten+'</td><td>'+r.tren+'/'+r.tong+'</td><td>'+num(r.tytrong,1)+'%</td><td>'+num(r.tytrong20,1)+'%</td><td>'+num(r.giatri)+'</td><td class="codes">'+r.ma.join(' ')+'</td></tr>').join('')+'</tbody>';
+  }).catch(()=>{document.getElementById('flow-sum').textContent='Chưa tải được số liệu dòng tiền.'});
 })();
 </script>
 </body>
