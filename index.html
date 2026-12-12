@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Độ rộng thị trường Việt Nam: % mã trên MA20, MA50</title>
+<link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;600&display=swap">
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -32,7 +33,7 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
 </head>
 <body>
 <div class="top"><div class="top-in">
-<a class="logo" href="#do-rong"><span class="mark">PT</span>Phúc Thắng Stock</a>
+<a class="logo" href="#do-rong"><img class="pt" src="logo.png" alt="" width="52" height="52">Phúc Thắng Stock</a>
 <nav aria-label="Mục"><a href="#do-rong">Độ rộng</a><a href="#muc-qua-ban">Quá bán</a><a href="#muc-vnindex">VN-Index và ExVin</a><a href="#muc-so-lieu">Số liệu</a></nav>
 <button type="button" id="theme" aria-label="Đổi giao diện sáng, tối">◐</button>
 </div></div>
@@ -351,6 +352,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--color-bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--color-border-line)}
 .top-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--color-fg);text-decoration:none;white-space:nowrap}
+.logo img.pt{width:52px;height:52px;border-radius:12px;flex:none}
 .mark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--jade);color:var(--on-jade);font:600 14px var(--font-anthropic-serif)}
 .top nav{display:flex;gap:18px;margin-left:auto;overflow-x:auto;white-space:nowrap}
 .top nav a{color:var(--color-fg-muted);text-decoration:none;font-weight:500;font-size:14px}.top nav a:hover{color:var(--jade-ink)}
