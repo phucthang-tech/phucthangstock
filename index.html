@@ -383,14 +383,23 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
   <div class="eyebrow">Chứng khoán Việt Nam · Cập nhật 15h30</div>
   <h1>Dòng tiền <span class="hl">nhóm ngành</span>.</h1>
   <p id="flow-sum">Đang tải số liệu…</p>
-  <p class="br-muted">Cột: % số mã khỏe trong ngành. Mã khỏe là mã đạt đủ ba điều kiện: giá trên MA10, RSI(14) trên 50, giá cao hơn 5 phiên trước. Hệ số tiền: tỷ trọng khớp lệnh trung bình 3 phiên chia cho 20 phiên trước đó. Đổi 3 phiên: % mã khỏe tăng hay giảm bao nhiêu điểm.</p>
-  <p class="br-muted fl-key"><span><i class="c0"></i>0–10%</span><span><i class="c1"></i>11–20%</span><span><i class="c2"></i>21–30%</span><span><i class="c3"></i>31–40%</span><span><i class="c4"></i>41–60%</span><span><i class="c5"></i>Trên 60%</span></p>
-  <p class="br-muted"><b>Đang vào</b>: hệ số tiền từ 1,15, mã khỏe tăng từ 15 điểm trong 3 phiên và đạt từ 40%, ngành chiếm từ 1% thị trường. Đây là chỉ báo theo dõi, không phải điểm mua: thử trên 10/2025–12/2026, sau 10 phiên các ngành có tín hiệu này kém trung bình các ngành 0,87%.</p>
+  <p class="br-muted">Điểm dòng tiền 0–100%: 40% tiền giao dịch ở phiên tăng (10 phiên), 30% thanh khoản (5 phiên so 20 phiên), 30% sức mạnh giá RS. Dùng để chọn ngành đi tìm cơ hội, không phải điểm mua và chưa dự báo được giá.</p>
+  <p class="br-muted fl-key"><span><i class="c4"></i>Từ 70%</span><span><i class="c3"></i>55–69%</span><span><i class="c2"></i>45–54%</span><span><i class="c1"></i>Dưới 45%</span><span>Cột mờ: ngành dưới 0,5% thanh khoản</span></p>
   <div class="fl-grid" id="flow-grid"></div>
   <section class="br-card">
-    <h2>Danh sách mã từng ngành</h2>
+    <h2>Luân chuyển: ngành nào mạnh lên, ngành nào yếu đi</h2>
+    <p class="br-muted">So điểm hôm nay với 5 phiên trước. Số trong ngoặc là số điểm thay đổi. Bỏ qua ngành quá nhỏ.</p>
+    <div class="fl-rot" id="flow-rot"></div>
+  </section>
+  <section class="br-card">
+    <h2>Thanh khoản đang chuyển từ đâu sang đâu</h2>
+    <p class="br-muted">Tỷ trọng khớp lệnh trung bình 5 phiên trừ trung bình 20 phiên (điểm %). Xanh: ngành đang chiếm thêm tiền của thị trường. Đỏ: đang mất phần.</p>
+    <div id="flow-shift"></div>
+  </section>
+  <section class="br-card">
+    <h2>Mã trong từng ngành, xếp theo RS</h2>
     <div class="fl-scroll"><table class="fl-table" id="flow-table"></table></div>
-    <p class="br-muted">Danh sách do Phúc Thắng Stock chọn; một mã có thể thuộc hai ngành. Chỉ tính khớp lệnh. Số liệu ước lượng, chưa kiểm chứng khả năng dự báo, không phải khuyến nghị đầu tư.</p>
+    <p class="br-muted">Số cạnh mã là RS (1–99). Danh sách do Phúc Thắng Stock chọn; một mã có thể thuộc hai ngành. Chỉ tính khớp lệnh. Không phải khuyến nghị đầu tư.</p>
   </section>
 </div>
 <div class="br soon" id="soon" hidden>
@@ -402,8 +411,19 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
 .br[hidden]{display:none}
 .fl-key{display:flex;flex-wrap:wrap;gap:6px 18px}
 .fl-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--c)}
-.c0{--c:#e8604c}.c1{--c:#f0a019}.c2{--c:#f2df2e}.c3{--c:#8fe08a}.c4{--c:#1f9d3f}.c5{--c:#9b4fd6}
-.fl-tile.hot{border:2px solid var(--jade-ink)}
+.c1{--c:#e25545}.c2{--c:#f0cf2e}.c3{--c:#2bab5c}.c4{--c:#9b4fd6}
+.fl-tile.all{border:2px solid var(--jade-ink)}
+.fl-tile.tiny .fl-fill{opacity:.35}
+.fl-rot{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.fl-rot h3{margin:0;font-size:15px}
+.fl-rot p{margin:2px 0 8px;font-size:12px}
+.fl-chip{display:block;border-left:5px solid var(--c);border-radius:4px;padding:3px 8px;margin-bottom:5px;background:rgba(127,140,163,.14);font-size:13px}
+.fl-row{display:grid;grid-template-columns:minmax(96px,150px) 1fr 44px;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.fl-row b{text-align:right}
+.fl-axis{position:relative;height:12px;min-width:0}
+.fl-axis::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--color-border-line)}
+.fl-axis i{position:absolute;top:0;bottom:0;border-radius:3px}
+.fl-axis i.up{left:50%;background:#2bab5c}.fl-axis i.down{right:50%;background:#e25545}
 .fl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin:var(--cds-gap-lg) 0}
 .fl-tile{border:1px solid var(--color-border-line);border-radius:12px;padding:10px;text-align:center;min-width:0}
 .fl-tile .br-muted{font-size:12px;margin:2px 0 0}
@@ -433,15 +453,24 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
   window.addEventListener('hashchange',show);show();
   const num=(v,d=0)=>v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
   const sign=v=>(v>0?'+':'')+v;
-  const band=p=>p<=10?'c0':p<=20?'c1':p<=30?'c2':p<=40?'c3':p<=60?'c4':'c5';
+  const band=p=>p>=70?'c4':p>=55?'c3':p>=45?'c2':'c1';
   fetch('dongtien.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-    const day=d.date.split('-').reverse().join('/'),t=d.tong,hot=d.nganh.filter(r=>r.vao).map(r=>r.ten);
-    document.getElementById('flow-sum').innerHTML='Phiên <b>'+day+'</b>: <b>'+t.pt+'%</b> mã khỏe ('+sign(t.doi3)+' điểm trong 3 phiên). Khớp lệnh <b>'+num(t.giatri)+' tỷ</b>, trung bình 20 phiên '+num(t.giatri20)+' tỷ. Đang vào: <b>'+(hot.join(', ')||'chưa có ngành nào')+'</b>.';
-    const tile=(name,p,l1,l2,title,cls)=>'<div class="fl-tile '+band(p)+(cls||'')+'" title="'+title+'"><div class="fl-name">'+name+'</div><div class="fl-bar"><div class="fl-fill" style="height:'+p+'%"></div><span>'+p+'%</span></div><div class="fl-tag">'+l1+'</div><div class="br-muted">'+l2+'</div></div>';
-    document.getElementById('flow-grid').innerHTML=tile('TỔNG',t.pt,t.khoe+'/'+t.tong+' mã','Đổi 3 phiên '+sign(t.doi3),'Các mã trong danh sách ngành')
-      +d.nganh.map(r=>tile(r.ten,r.pt,r.vao?'Đang vào':r.khoe+'/'+r.tong+' mã','Tiền ×'+num(r.heso,2)+' · Đổi '+sign(r.doi3),r.makhoe.length?'Mã khỏe: '+r.makhoe.join(', '):'Chưa có mã khỏe',r.vao?' hot':'')).join('');
-    document.getElementById('flow-table').innerHTML='<thead><tr><th>Ngành</th><th>Mã khỏe</th><th>Đổi 3 phiên</th><th>Hệ số tiền</th><th>Tỷ trọng 20 phiên</th><th>Mã (in đậm là mã khỏe)</th></tr></thead><tbody>'
-      +d.nganh.map(r=>'<tr><td>'+r.ten+'</td><td>'+r.khoe+'/'+r.tong+'</td><td>'+sign(r.doi3)+'</td><td>×'+num(r.heso,2)+'</td><td>'+num(r.tytrong,1)+'%</td><td class="codes">'+r.ma.map(c=>r.makhoe.includes(c)?'<b>'+c+'</b>':c).join(' ')+'</td></tr>').join('')+'</tbody>';
+    const day=d.date.split('-').reverse().join('/'),t=d.tong;
+    document.getElementById('flow-sum').innerHTML='Phiên <b>'+day+'</b>: điểm toàn thị trường <b>'+t.diem+'%</b> ('+sign(t.doi5)+' trong 5 phiên). Khớp lệnh <b>'+num(t.giatri)+' tỷ</b>, trung bình 20 phiên '+num(t.giatri20)+' tỷ.';
+    const rows=d.nganh.slice().sort((a,b)=>b.diem-a.diem);
+    const tip=r=>'Tiền ở phiên tăng '+r.tien+'% · Thanh khoản ×'+num(r.heso,2)+' · RS '+r.rs+' · Đổi 5 phiên '+sign(r.doi5);
+    const tile=(name,r,cls)=>'<div class="fl-tile '+band(r.diem)+(cls||'')+'" title="'+tip(r)+'"><div class="fl-name">'+name+'</div><div class="fl-bar"><div class="fl-fill" style="height:'+r.diem+'%"></div><span>'+r.diem+'%</span></div></div>';
+    document.getElementById('flow-grid').innerHTML=tile('TỔNG',t,' all')+rows.map(r=>tile(r.ten,r,r.nho?' tiny':'')).join('');
+    const big=rows.filter(r=>!r.nho);
+    const groups=[['Đang nhen nhóm mạnh lên','Tăng từ 10 điểm',big.filter(r=>r.doi5>=10).sort((a,b)=>b.doi5-a.doi5)],
+      ['Đang dẫn đầu, giữ nhịp','Từ 55%, thay đổi dưới 10 điểm',big.filter(r=>r.diem>=55&&Math.abs(r.doi5)<10)],
+      ['Đang yếu dần','Giảm từ 10 điểm',big.filter(r=>r.doi5<=-10).sort((a,b)=>a.doi5-b.doi5)],
+      ['Đang yếu, chưa có tiền','Dưới 45%, chưa chuyển biến',big.filter(r=>r.diem<45&&Math.abs(r.doi5)<10)]];
+    document.getElementById('flow-rot').innerHTML=groups.map(([h,note,list])=>'<div><h3>'+h+'</h3><p class="br-muted">'+note+'</p>'+(list.length?list.map(r=>'<span class="fl-chip '+band(r.diem)+'">'+r.ten+' <b>'+r.diem+'%</b> ('+sign(r.doi5)+')</span>').join(''):'<p class="br-muted">Không có ngành nào</p>')+'</div>').join('');
+    const max=Math.max(...d.nganh.map(r=>Math.abs(r.dich)),0.1);
+    document.getElementById('flow-shift').innerHTML=d.nganh.filter(r=>!r.nho).sort((a,b)=>b.dich-a.dich).map(r=>{const w=(50*Math.abs(r.dich)/max).toFixed(1);return '<div class="fl-row"><span>'+r.ten+'</span><div class="fl-axis"><i class="'+(r.dich>=0?'up':'down')+'" style="width:'+w+'%"></i></div><b>'+(r.dich>0?'+':'')+num(r.dich,1)+'</b></div>'}).join('');
+    document.getElementById('flow-table').innerHTML='<thead><tr><th>Ngành</th><th>Điểm</th><th>Đổi 5 phiên</th><th>Tiền phiên tăng</th><th>Thanh khoản 5/20</th><th>RS</th><th>Tỷ trọng</th><th>Mã (RS)</th></tr></thead><tbody>'
+      +rows.map(r=>'<tr><td>'+r.ten+'</td><td>'+r.diem+'%</td><td>'+sign(r.doi5)+'</td><td>'+r.tien+'%</td><td>×'+num(r.heso,2)+'</td><td>'+r.rs+'</td><td>'+num(r.tytrong,1)+'%</td><td class="codes">'+r.ma.map(([c,v])=>v>=80?'<b>'+c+' '+v+'</b>':c+(v===null?'':' '+v)).join(', ')+'</td></tr>').join('')+'</tbody>';
   }).catch(()=>{document.getElementById('flow-sum').textContent='Chưa tải được số liệu dòng tiền.'});
 })();
 </script>
