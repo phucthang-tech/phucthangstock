@@ -32,8 +32,8 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
 </head>
 <body>
 <div class="top"><div class="top-in">
-<a class="logo" href="#"><span class="mark">PT</span>Phúc Thắng Stock</a>
-<nav aria-label="Mục"><a href="#bieu-do">Độ rộng</a><a href="#qua-ban">Quá bán</a><a href="#vnindex">VN-Index và ExVin</a><a href="#bang">Số liệu</a></nav>
+<a class="logo" href="#do-rong"><span class="mark">PT</span>Phúc Thắng Stock</a>
+<nav aria-label="Mục"><a href="#do-rong">Độ rộng</a><a href="#muc-qua-ban">Quá bán</a><a href="#muc-vnindex">VN-Index và ExVin</a><a href="#muc-so-lieu">Số liệu</a></nav>
 <button type="button" id="theme" aria-label="Đổi giao diện sáng, tối">◐</button>
 </div></div>
 <style>
@@ -70,13 +70,6 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
     <p>Phiên <b data-draw="day">—</b>: <b data-draw="p20">—</b> số mã trên MA20 và <b data-draw="p50">—</b> trên MA50. Vùng: <b data-draw="zone">—</b>.</p>
     <p class="br-muted">300 mã có giá trị khớp lệnh trung bình 20 phiên cao nhất, chọn lại mỗi phiên. Không tính thỏa thuận.</p>
   </header>
-  <div class="br-tiles">
-    <div class="br-card" id="o-ma20">Trên MA20<span class="br-big" data-draw="t20">—</span><span class="br-muted" data-draw="d20">—</span></div>
-    <div class="br-card" id="o-ma50">Trên MA50<span class="br-big" data-draw="t50">—</span><span class="br-muted" data-draw="d50">—</span></div>
-    <div class="br-card" id="o-qb">Mã quá bán<span class="br-big" data-draw="tq">—</span><span class="br-muted" data-draw="dq">—</span></div>
-    <div class="br-card" id="o-vni">VN-Index<span class="br-big" data-draw="tv">—</span><span class="br-muted" data-draw="dv">—</span></div>
-    <div class="br-card" id="o-ex">ExVin (bỏ VIC, VHM)<span class="br-big" data-draw="tx">—</span><span class="br-muted" data-draw="dx">—</span></div>
-  </div>
   <div class="br-bar">
     <span class="br-seg" role="group" aria-label="Chế độ xem">
       <button type="button" class="br-mode" data-mode="d" aria-pressed="true">Ngày</button>
@@ -382,6 +375,28 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </style>
 <script>
 document.getElementById('theme').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}});
+</script>
+<div class="br soon" id="soon" hidden>
+  <div class="eyebrow">Phúc Thắng Stock</div>
+  <h1 id="soon-title"></h1>
+  <p>Nội dung đang được cập nhật.</p>
+</div>
+<style>
+.br[hidden]{display:none}
+.top nav a[aria-current="page"]{color:var(--jade-ink);font-weight:700}
+.br-bar:first-of-type{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-lg)}
+</style>
+<script>
+(()=>{const links=[...document.querySelectorAll('.top nav a')],main=document.querySelector('.br:not(.soon)'),soon=document.getElementById('soon');
+  function show(){
+    const tab=links.find(a=>a.hash===location.hash&&a.hash!=='#do-rong');
+    links.forEach(a=>{const on=a===(tab||links[0]);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    const was=main.hidden;main.hidden=!!tab;soon.hidden=!tab;
+    if(tab){document.getElementById('soon-title').textContent=tab.textContent;window.scrollTo(0,0)}
+    else if(was){redrawAll();window.scrollTo(0,0)}
+  }
+  window.addEventListener('hashchange',show);show();
+})();
 </script>
 </body>
 </html>
