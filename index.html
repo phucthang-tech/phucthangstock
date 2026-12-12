@@ -460,7 +460,7 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
     const rows=d.nganh.slice().sort((a,b)=>b.diem-a.diem);
     const tip=r=>'Tiền ở phiên tăng '+r.tien+'% · Thanh khoản ×'+num(r.heso,2)+' · RS '+r.rs+' · Đổi 5 phiên '+sign(r.doi5);
     const tile=(name,r,cls)=>'<div class="fl-tile '+band(r.diem)+(cls||'')+'" title="'+tip(r)+'"><div class="fl-name">'+name+'</div><div class="fl-bar"><div class="fl-fill" style="height:'+r.diem+'%"></div><span>'+r.diem+'%</span></div></div>';
-    document.getElementById('flow-grid').innerHTML=tile('TỔNG',t,' all')+rows.map(r=>tile(r.ten,r,r.nho?' tiny':'')).join('');
+    document.getElementById('flow-grid').innerHTML=tile('TỔNG',t,' all')+rows.slice().sort((a,b)=>band(b.diem).localeCompare(band(a.diem))||a.nho-b.nho||b.diem-a.diem).map(r=>tile(r.ten,r,r.nho?' tiny':'')).join('');
     const big=rows.filter(r=>!r.nho);
     const groups=[['Đang nhen nhóm mạnh lên','Tăng từ 10 điểm',big.filter(r=>r.doi5>=10).sort((a,b)=>b.doi5-a.doi5)],
       ['Đang dẫn đầu, giữ nhịp','Từ 55%, thay đổi dưới 10 điểm',big.filter(r=>r.diem>=55&&Math.abs(r.doi5)<10)],
