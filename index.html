@@ -34,7 +34,7 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
 <body>
 <div class="top"><div class="top-in">
 <a class="logo" href="#do-rong"><img class="pt" src="logo.png" alt="" width="52" height="52">Phúc Thắng Stock</a>
-<nav aria-label="Mục"><a href="#do-rong">Độ rộng</a><a href="#dong-tien">Dòng tiền</a><a href="#muc-qua-ban">Quá bán</a><a href="#muc-vnindex">VN-Index và ExVin</a><a href="#muc-so-lieu">Số liệu</a></nav>
+<nav aria-label="Mục"><a href="#do-rong">Độ rộng</a><a href="#dong-tien">Dòng tiền</a><a href="#tin-hieu">Tín hiệu</a><a href="#muc-vnindex">VN-Index và ExVin</a><a href="#muc-so-lieu">Số liệu</a></nav>
 <button type="button" id="theme" aria-label="Đổi giao diện sáng, tối">◐</button>
 </div></div>
 <style>
@@ -402,6 +402,24 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
     <p class="br-muted">Số cạnh mã là RS (1–99), so với 180 mã thanh khoản cao nhất cả ba sàn. Danh sách do Phúc Thắng Stock chọn; một mã có thể thuộc hai ngành. Chỉ tính khớp lệnh. Không phải khuyến nghị đầu tư.</p>
   </section>
 </div>
+<div class="br sig" id="sig" hidden>
+  <div class="eyebrow">Chứng khoán Việt Nam · Giá đóng cửa</div>
+  <h1>Tín hiệu <span class="hl">mua bán</span>.</h1>
+  <p id="sig-sum">Đang tải số liệu…</p>
+  <div class="sg-lights" id="sig-lights"></div>
+  <section class="br-card">
+    <h2>Lọc cổ mạnh</h2>
+    <p class="br-muted">Mua cổ phiếu đang vào xu hướng tăng. Không phụ thuộc đèn quá bán.</p>
+    <div id="sig-ptn"></div>
+  </section>
+  <section class="br-card">
+    <h2>Bắt đáy</h2>
+    <p class="br-muted">Hai tín hiệu Phân kỳ và Nhấn chìm. Chỉ mua khi đèn tương ứng đang mở.</p>
+    <div id="sig-day"></div>
+  </section>
+  <p class="br-muted">Giá tính bằng nghìn đồng, mua và bán theo giá đóng cửa, bán sớm nhất sau 2 phiên. Lãi, lỗ là chênh lệch giá, chưa trừ phí. Mức cắt và vùng chốt lời của Lọc cổ mạnh thay đổi theo từng phiên; vùng xu hướng chuyển đỏ cũng bán.</p>
+  <p class="br-muted">Máy tự tính từ giá VNDirect trên danh sách mã thanh khoản do Phúc Thắng Stock chọn, có thể lệch với biểu đồ hoặc sai sót. Đây không phải khuyến nghị đầu tư.</p>
+</div>
 <div class="br soon" id="soon" hidden>
   <div class="eyebrow">Phúc Thắng Stock</div>
   <h1 id="soon-title"></h1>
@@ -433,6 +451,13 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
 .fl-bar span{position:absolute;left:50%;transform:translateX(-50%);top:6px;font-weight:700;padding:0 6px;border-radius:6px;background:rgba(6,19,35,.72);color:#fff}
 .fl-tag{font-weight:700;font-size:13px;border-bottom:3px solid var(--c);padding-bottom:3px}
 .fl-scroll{overflow-x:auto}
+.sg-lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:var(--cds-gap-lg) 0}
+.sg-lights>div{border:1px solid var(--color-border-line);border-left:6px solid var(--c);border-radius:12px;padding:10px 14px}
+.sg-lights b{display:block;font-size:17px}
+.br.sig h3{margin:14px 0 4px;font-size:15px}
+.br.sig .fl-table th:last-child{text-align:right}
+.br.sig .fl-table td:first-child{font-weight:700}
+.sg-up{color:#2bab5c}.sg-down{color:#e25545}
 .fl-table{border-collapse:collapse;width:100%;font-size:13px}
 .fl-table th,.fl-table td{border-bottom:1px solid var(--color-border-line);padding:6px 8px;text-align:right;white-space:nowrap}
 .fl-table th:first-child,.fl-table td:first-child,.fl-table th:last-child,.fl-table td.codes{text-align:left}
@@ -441,12 +466,12 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
 .br-bar:first-of-type{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-lg)}
 </style>
 <script>
-(()=>{const links=[...document.querySelectorAll('.top nav a')],main=document.querySelector('.br:not(.soon):not(.flow)'),flow=document.getElementById('flow'),soon=document.getElementById('soon');
+(()=>{const links=[...document.querySelectorAll('.top nav a')],main=document.querySelector('.br:not(.soon):not(.flow):not(.sig)'),sig=document.getElementById('sig'),flow=document.getElementById('flow'),soon=document.getElementById('soon');
   function show(){
     const tab=links.find(a=>a.hash===location.hash&&a.hash!=='#do-rong');
     links.forEach(a=>{const on=a===(tab||links[0]);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     const isFlow=location.hash==='#dong-tien';
-    const was=main.hidden;main.hidden=!!tab;flow.hidden=!isFlow;soon.hidden=!tab||isFlow;
+    const was=main.hidden;main.hidden=!!tab;flow.hidden=!isFlow;const isSig=location.hash==='#tin-hieu';sig.hidden=!isSig;soon.hidden=!tab||isFlow||isSig;
     if(tab){document.getElementById('soon-title').textContent=tab.textContent;window.scrollTo(0,0)}
     else if(was){redrawAll();window.scrollTo(0,0)}
   }
@@ -454,6 +479,24 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
   const num=(v,d=0)=>v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
   const sign=v=>(v>0?'+':'')+v;
   const band=p=>p>=70?'c4':p>=55?'c3':p>=45?'c2':'c1';
+  const vn=d=>d.split('-').reverse().join('/');
+  const price=v=>num(v,2);
+  const pct=v=>'<span class="'+(v>0?'sg-up':v<0?'sg-down':'')+'">'+(v>0?'+':'')+num(v,1)+'%</span>';
+  const table=(title,head,list,row,empty)=>'<h3>'+title+' ('+list.length+')</h3>'+(list.length?'<div class="fl-scroll"><table class="fl-table"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+list.map(r=>'<tr>'+row(r).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="br-muted">'+empty+'</p>');
+  fetch('tinhieu.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    document.getElementById('sig-sum').innerHTML='Phiên <b>'+vn(d.date)+'</b> · quét '+d.soma+' mã · tỷ lệ mã quá bán <b>'+num(d.quaban,1)+'%</b> (trong 300 mã thanh khoản cao nhất).';
+    const light=(name,need,open)=>'<div class="'+(open?'c3':'c1')+'"><span class="br-muted">Bắt đáy '+name+' · cần từ '+num(need,need%1?1:0)+'%</span><b>'+(open?'Đang mở':'Đang đóng')+'</b></div>';
+    document.getElementById('sig-lights').innerHTML=light('Nhấn chìm',49.3,d.mo_nc)+light('Phân kỳ',55,d.mo_pk);
+    const byDate=(a,b)=>b.ngay.localeCompare(a.ngay)||a.ma.localeCompare(b.ma);
+    ['ptn','day'].forEach(bo=>{
+      const of=k=>d[k].filter(r=>r.bo===bo).sort(k==='chuy'?(a,b)=>a.ma.localeCompare(b.ma):byDate);
+      let html=table('Mua hôm nay',['Mã','Kiểu','Giá mua','Cắt khi đóng cửa ≤','Chốt lời trên'],of('mua'),r=>[r.ma,r.loai,price(r.giamua),price(r.cat),price(r.muctieu)],'Hôm nay không có mã nào.');
+      if(of('chuy').length)html+=table('Chú ý, chưa mua',['Mã','Giá','Tăng trong phiên'],of('chuy'),r=>[r.ma,price(r.gia),pct(r.tang)],'');
+      html+=table('Bán hôm nay',['Mã','Kiểu','Lý do','Giá mua','Giá bán','Lãi, lỗ'],of('ban'),r=>[r.ma,r.loai,r.lydo+(r.nua?' (nửa còn lại)':''),price(r.giamua),price(r.gia),pct(r.lai)],'Hôm nay không có lệnh bán.');
+      html+=table('Đang giữ',['Mã','Kiểu','Ngày mua','Giá mua','Giá nay','Lãi, lỗ','Cắt khi ≤','Chốt lời trên'],of('giu'),r=>[r.ma,r.loai+(r.nua?' · đã bán ½':''),vn(r.ngay).slice(0,5),price(r.giamua),price(r.gia),pct(r.lai),price(r.cat),price(r.muctieu)],'Không có mã đang giữ.');
+      document.getElementById('sig-'+bo).innerHTML=html;
+    });
+  }).catch(()=>{document.getElementById('sig-sum').textContent='Chưa tải được số liệu tín hiệu.'});
   fetch('dongtien.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
     const day=d.date.split('-').reverse().join('/'),t=d.tong;
     document.getElementById('flow-sum').innerHTML='Phiên <b>'+day+'</b>: điểm toàn thị trường <b>'+t.diem+'%</b> ('+sign(t.doi5)+' trong 5 phiên). Khớp lệnh <b>'+num(t.giatri)+' tỷ</b>, trung bình 20 phiên '+num(t.giatri20)+' tỷ.';
