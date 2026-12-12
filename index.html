@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Độ rộng thị trường Việt Nam: % mã trên MA20, MA50</title>
+<style>
+:root{--cds-gap-lg:18px;--cds-gap-md:12px;--cds-gap-sm:8px;--cds-pad-lg:16px;--cds-radius:8px;
+--color-fg:#17181a;--color-fg-muted:#5d6168;--color-bg:#f6f6f4;--color-panel:#fff;--color-border-line:#e2e2de;
+--cds-text-secondary:#5d6168;--cds-chart-grid:#ececea;--cds-chart-reference:#9a9da3;--cds-chart-axis:#9a9da3;
+--cds-surface-popover:#fff;--cds-border:#d8d8d4;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12);
+--font-anthropic-sans:system-ui,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-title:28px;--cds-font-size-heading:17px;--cds-font-size-body:14px;--cds-font-size-caption:12.5px;--cds-font-weight-medium:600;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--color-fg:#ececea;--color-fg-muted:#a2a6ad;--color-bg:#141516;--color-panel:#1d1e20;--color-border-line:#303235;
+--cds-text-secondary:#a2a6ad;--cds-chart-grid:#2a2c2f;--cds-chart-reference:#6c7078;--cds-chart-axis:#6c7078;--cds-surface-popover:#26282b;--cds-border:#3a3d41;color-scheme:dark}}
+body{margin:0 auto;max-width:980px;padding:20px 16px 40px;background:var(--color-bg);font:14px/1.45 var(--font-anthropic-sans)}
+.br>*{min-width:0}.br-plot,.br-plot2{overflow:hidden}.br-scroll{overflow:auto}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+let DATA={status:'loading',data:[]};
+window.dash={colors:['#2a78d6','#e8622c','#1f9d6b'],f:{},data:()=>DATA,
+  draw(n,fn){if(fn)this.f[n]=fn;const g=this.f[n];if(g)document.querySelectorAll('[data-draw="'+n+'"]').forEach(g);}};
+const redrawAll=()=>Object.keys(dash.f).forEach(n=>dash.draw(n));
+window.addEventListener('DOMContentLoaded',()=>fetch('page.json',{cache:'no-cache'})
+  .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{DATA={status:'ok',data:j.rows}}).catch(()=>{DATA={status:'error',data:[]}}).finally(redrawAll));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redrawAll,150)});
+</script>
+</head>
+<body>
+<style>
+.br{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.br h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.br h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.br p{margin:0}
+.br-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.br-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.br-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.br-big{font-family:var(--font-anthropic-serif);font-size:32px;font-variant-numeric:tabular-nums;display:block}
+.br-bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center}
+.br-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.br-seg[hidden]{display:none}
+.br-seg button{border:0;background:transparent;color:var(--color-fg);font:inherit;padding:6px 14px;cursor:pointer}
+.br-seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg)}
+.br-date{font:inherit;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px 8px}
+.br-sel{fill:var(--color-fg);opacity:.12;pointer-events:none}
+.br-legend{display:flex;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption)}
+.br-key{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.br-plot{position:relative;min-height:300px}
+.br-plot2{position:relative;min-height:140px}
+.br-plot svg text,.br-plot2 svg text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.br-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 10px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.br-scroll{max-height:320px;overflow:auto}
+.br table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-body)}
+.br th,.br td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--color-border-line)}
+.br th:first-child,.br td:first-child{text-align:left}
+</style>
+<div class="br">
+  <header>
+    <h1>Độ rộng thị trường Việt Nam</h1>
+    <p>Phiên <b data-draw="day">—</b>: <b data-draw="p20">—</b> số mã trên MA20 và <b data-draw="p50">—</b> trên MA50. Vùng: <b data-draw="zone">—</b>.</p>
+    <p class="br-muted">300 mã có giá trị khớp lệnh trung bình 20 phiên cao nhất, chọn lại mỗi phiên. Không tính thỏa thuận.</p>
+  </header>
+  <div class="br-tiles">
+    <div class="br-card" id="o-ma20">Trên MA20<span class="br-big" data-draw="t20">—</span><span class="br-muted" data-draw="d20">—</span></div>
+    <div class="br-card" id="o-ma50">Trên MA50<span class="br-big" data-draw="t50">—</span><span class="br-muted" data-draw="d50">—</span></div>
+    <div class="br-card" id="o-qb">Mã quá bán<span class="br-big" data-draw="tq">—</span><span class="br-muted" data-draw="dq">—</span></div>
+    <div class="br-card" id="o-vni">VN-Index<span class="br-big" data-draw="tv">—</span><span class="br-muted" data-draw="dv">—</span></div>
+    <div class="br-card" id="o-ex">ExVin (bỏ VIC, VHM)<span class="br-big" data-draw="tx">—</span><span class="br-muted" data-draw="dx">—</span></div>
+  </div>
+  <div class="br-bar">
+    <span class="br-seg" role="group" aria-label="Chế độ xem">
+      <button type="button" class="br-mode" data-mode="d" aria-pressed="true">Ngày</button>
+      <button type="button" class="br-mode" data-mode="m" aria-pressed="false">Tháng</button>
+      <button type="button" class="br-mode" data-mode="q" aria-pressed="false">Quý</button>
+    </span>
+    <span class="br-seg br-ranges" role="group" aria-label="Khoảng thời gian (chế độ ngày)">
+      <button type="button" class="br-range" data-n="63" aria-pressed="false">3 tháng</button>
+      <button type="button" class="br-range" data-n="250" aria-pressed="false">1 năm</button>
+      <button type="button" class="br-range" data-n="1250" aria-pressed="true">5 năm</button>
+    </span>
+  </div>
+  <div class="br-bar">
+    <label>Từ <input type="date" class="br-date" id="br-from"></label>
+    <label>đến <input type="date" class="br-date" id="br-to"></label>
+    <span class="br-seg"><button type="button" id="br-reset">Đặt lại</button></span>
+  </div>
+  <p class="br-muted">Lăn chuột trên biểu đồ để phóng to, thu nhỏ; nhấn giữ chuột và kéo trái, phải để xem thời gian trước, sau; giữ Shift và kéo để chọn một đoạn; nhấp đúp để đặt lại.</p>
+  <section class="br-card" id="bieu-do" data-embeddable>
+    <h2>Tỷ lệ mã trên đường trung bình</h2>
+    <div class="br-legend"><span><span class="br-key br-k20"></span>Trên MA20</span><span><span class="br-key br-k50"></span>Trên MA50</span></div>
+    <div class="br-plot" data-draw="chart" data-source="breadth"></div>
+    <p class="br-muted">Đường đứt: mốc 30% và 50%. Chế độ tháng, quý lấy giá trị phiên cuối kỳ.</p>
+  </section>
+  <section class="br-card" id="qua-ban" data-embeddable>
+    <h2>Tỷ lệ mã quá bán</h2>
+    <div class="br-plot" data-draw="qbchart" data-source="breadth"></div>
+  </section>
+  <section class="br-card" id="vnindex" data-embeddable>
+    <h2>VN-Index và ExVin: thay đổi so với đầu khoảng đang xem</h2>
+    <div class="br-legend"><span><span class="br-key br-kv"></span>VN-Index</span><span><span class="br-key br-kx"></span>ExVin</span></div>
+    <div class="br-plot" data-draw="vnchart" data-source="breadth"></div>
+    <p class="br-muted">ExVin là ước tính: lấy biến động VN-Index trừ phần của VIC và VHM theo tỷ trọng vốn hóa phiên trước. Đây không phải chỉ số chính thức. Tỷ trọng VIC và VHM phiên cuối: <b data-draw="wv">—</b>.</p>
+  </section>
+  <section class="br-card" id="bang">
+    <h2>Bảng số liệu</h2>
+    <div class="br-scroll"><table>
+      <thead><tr><th>Kỳ</th><th>Trên MA20</th><th>Trên MA50</th><th>Quá bán</th><th>VN-Index</th><th>ExVin</th></tr></thead>
+      <tbody data-draw="rows" data-source="breadth"></tbody>
+    </table></div>
+  </section>
+  <p class="br-muted">Nguồn dữ liệu giá: VNDirect. Số liệu tự tính, có thể sai sót. Đây không phải khuyến nghị đầu tư.</p>
+  <details class="br-muted">
+    <summary>Cách đọc vùng thị trường</summary>
+    <p>Yếu: MA50 dưới 30%. Lưng chừng: MA50 từ 30% đến dưới 50% và MA20 dưới 50%. Đang hồi: MA50 dưới 50% và MA20 từ 50%. Khỏe: MA50 từ 50%. Đây là mốc tham khảo, không phải khuyến nghị đầu tư.</p>
+  </details>
+</div>
+<script>
+  const C20 = dash.colors[0], C50 = dash.colors[1];
+  const state = { mode: 'd', n: 1250, win: null };
+  document.querySelectorAll('.br-k20').forEach(e => e.style.background = C20);
+  document.querySelectorAll('.br-k50').forEach(e => e.style.background = C50);
+
+  const all = () => { const s = dash.data('breadth'); return s.status === 'ok' ? s.data.map(r => ({ date: r.date, vni: +r.vni, ma20: +r.ma20, ma50: +r.ma50, qb: +r.quaban, ex: +r.exvin, wv: +r.tytrongvin })).sort((a, b) => a.date < b.date ? -1 : 1) : []; };
+  const dmy = d => d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+  const label = d => state.mode === 'd' ? dmy(d) : state.mode === 'm' ? 'T' + (+d.slice(5, 7)) + '/' + d.slice(0, 4) : 'Q' + Math.ceil(+d.slice(5, 7) / 3) + '/' + d.slice(0, 4);
+  const full = () => {
+    const r = all();
+    if (state.mode === 'd') return r;
+    const last = new Map();
+    r.forEach(x => last.set(label(x.date), x));
+    return [...last.values()];
+  };
+  const view = () => {
+    const s = full();
+    if (state.win) {
+      const f = s.filter(x => x.date >= state.win.from && x.date <= state.win.to);
+      if (f.length >= 2) return f;
+    }
+    return state.mode === 'd' && state.n ? s.slice(-state.n) : s;
+  };
+  // khoảng đang xem, tính theo vị trí trong chuỗi đầy đủ
+  // padL, padR: khoảng trống hai bên khi kéo quá đầu hoặc cuối dữ liệu
+  const pads = () => ({ l: state.win && state.win.padL || 0, r: state.win && state.win.padR || 0 });
+  const span = () => { const s = full(), v = view(), p = pads(); const a = v.length ? s.findIndex(x => x.date === v[0].date) : 0; return { s, a: a - p.l, len: v.length + p.l + p.r }; };
+  function setSpan(a, len) {
+    const s = full();
+    if (s.length < 2) return;
+    len = Math.max(Math.min(5, s.length), Math.min(s.length, Math.round(len)));
+    const spare = len - Math.max(2, Math.ceil(len * 0.2));
+    a = Math.max(-spare, Math.min(s.length - len + spare, Math.round(a)));
+    const i = Math.max(0, a), j = Math.min(s.length, a + len);
+    setWindow(s[i].date, s[j - 1].date, i - a, a + len - j);
+  }
+  function setWindow(from, to, padL = 0, padR = 0) {
+    state.win = { from, to, padL, padR };
+    document.querySelectorAll('.br-range').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    redraw();
+  }
+  // factor < 1 là phóng to; at = vị trí giữ nguyên (0 là mép trái, 1 là mép phải)
+  function zoomBy(factor, at = 0.5) { const { a, len } = span(); const next = factor < 1 ? Math.floor(len * factor) : Math.ceil(len * factor); setSpan(a + (len - next) * at, next); }
+  function reset() {
+    state.win = null; state.n = 1250;
+    document.querySelectorAll('.br-range').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.n === '1250')));
+    redraw();
+  }
+  // chỉ gán .value (không đổi thuộc tính của phần tử)
+  function syncDates() {
+    const v = view();
+    if (!v.length) return;
+    document.getElementById('br-from').value = v[0].date;
+    document.getElementById('br-to').value = v[v.length - 1].date;
+  }
+  // lăn chuột: phóng, thu (giữ mép phải); kéo: trượt; giữ Shift và kéo: chọn đoạn
+  let wheel = 0;
+  function addZoom(svg, data, m, x, h) {
+    const n = data.length, step = x(1) - x(0);
+    const at = px => Math.max(0, Math.min(n - 1, Math.round(x.invert(px))));
+    let start = null, box = null;
+    const clear = () => { start = null; if (box) box.remove(); box = null; };
+    function drag(ev) {
+      const x0 = ev.clientX, from = span();
+      let last = 0;
+      const move = e => {
+        const shift = Math.round((x0 - e.clientX) / step);
+        if (shift !== last) { last = shift; setSpan(from.a + shift, from.len); }
+      };
+      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    }
+    svg.style('touch-action', 'pan-y').style('cursor', 'grab')
+      .on('pointerdown.zoom', ev => {
+        if (ev.button) return;
+        ev.preventDefault();
+        if (!ev.shiftKey) return drag(ev);
+        start = d3.pointer(ev)[0]; ev.currentTarget.setPointerCapture(ev.pointerId);
+      })
+      .on('pointermove.zoom', ev => {
+        if (start === null) return;
+        const px = d3.pointer(ev)[0];
+        if (!box) box = svg.append('rect').attr('class', 'br-sel').attr('y', m.t).attr('height', h - m.t - m.b);
+        box.attr('x', Math.min(start, px)).attr('width', Math.abs(px - start));
+      })
+      .on('pointerup.zoom', ev => {
+        if (start === null) return;
+        const px = d3.pointer(ev)[0], a = at(Math.min(start, px)), b = at(Math.max(start, px)), far = Math.abs(px - start) > 8;
+        clear();
+        if (far && b - a >= 1) setWindow(data[a].date, data[b].date);
+      })
+      .on('pointercancel.zoom', clear)
+      .on('dblclick.zoom', reset);
+    svg.node().addEventListener('wheel', ev => {
+      ev.preventDefault();
+      if (!wheel) requestAnimationFrame(() => { const d = wheel; wheel = 0; zoomBy(Math.exp(Math.max(-300, Math.min(300, d)) * 0.0018), 1); });
+      wheel += ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaY;
+    }, { passive: false });
+  }
+  const fmt = v => Math.round(v) + '%';
+  const num = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 0 });
+  const zone = x => x.ma50 >= 50 ? 'khỏe' : x.ma20 >= 50 ? 'đang hồi' : x.ma50 >= 30 ? 'lưng chừng' : 'yếu';
+
+  function latest(el, field, text) {
+    const r = all(); const x = r[r.length - 1];
+    el.classList.toggle('dash-skeleton', dash.data('breadth').status === 'loading');
+    el.textContent = x ? text(x, r) : '—';
+    if (x && field) { el.setAttribute('data-source', 'breadth'); el.setAttribute('data-field', field); el.setAttribute('data-where', 'date=' + x.date); }
+  }
+  const change = (r, f, unit) => { if (r.length < 6) return ''; const a = r[r.length - 1][f], b = r[r.length - 2][f], c = r[r.length - 6][f]; const s = v => (v > 0 ? '+' : '') + num(v) + unit; return s(Math.round(a - b)) + ' so phiên trước, ' + s(Math.round(a - c)) + ' so 5 phiên'; };
+  dash.draw('day', el => latest(el, null, x => dmy(x.date)));
+  dash.draw('p20', el => latest(el, null, x => fmt(x.ma20)));
+  dash.draw('p50', el => latest(el, null, x => fmt(x.ma50)));
+  dash.draw('zone', el => latest(el, null, x => zone(x)));
+  dash.draw('t20', el => latest(el, null, x => fmt(x.ma20)));
+  dash.draw('t50', el => latest(el, null, x => fmt(x.ma50)));
+  dash.draw('tv', el => latest(el, null, x => num(x.vni)));
+  dash.draw('d20', el => latest(el, null, (x, r) => change(r, 'ma20', ' điểm %')));
+  dash.draw('d50', el => latest(el, null, (x, r) => change(r, 'ma50', ' điểm %')));
+  dash.draw('dv', el => latest(el, null, (x, r) => change(r, 'vni', ' điểm')));
+
+  dash.draw('tq', el => latest(el, null, x => fmt(x.qb)));
+  dash.draw('dq', el => latest(el, null, (x, r) => change(r, 'qb', ' điểm %')));
+  dash.draw('tx', el => latest(el, null, x => num(x.ex)));
+  dash.draw('dx', el => latest(el, null, (x, r) => change(r, 'ex', ' điểm') + '. Mốc 4/1/2022 = VN-Index'));
+  dash.draw('wv', el => latest(el, null, x => x.wv.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'));
+  const rebased = () => { const d = view(); const a = d[0]; return d.map(x => ({ date: x.date, v: (x.vni / a.vni - 1) * 100, e: (x.ex / a.ex - 1) * 100 })); };
+
+  function lineChart(el, series, opt) {
+    const data = opt.data ? opt.data() : view();
+    el.replaceChildren();
+    if (!data.length) { el.textContent = dash.data('breadth').status === 'error' ? 'Không tải được dữ liệu.' : '—'; return; }
+    const w = el.clientWidth || 600, h = opt.h, m = { l: 44, r: 44, t: 10, b: 24 };
+    const p = pads();
+    const x = d3.scaleLinear().domain([-p.l, Math.max(1, data.length - 1 + p.r)]).range([m.l, w - m.r]);
+    const ys = series.flatMap(s => data.map(d => d[s.f]));
+    const y = d3.scaleLinear().domain(opt.domain || d3.extent(ys)).nice().range([h - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', opt.aria);
+    y.ticks(opt.ticks).forEach(t => {
+      svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('text').attr('x', m.l - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(opt.fmt(t));
+    });
+    (opt.refs || []).forEach(t => svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '5 4'));
+    const k = Math.max(2, Math.floor((w - m.l - m.r) / 120)), step = Math.max(1, Math.ceil((data.length + p.l + p.r) / k));
+    for (let i = data.length - 1; i >= 0; i -= step) svg.append('text').attr('x', x(i)).attr('y', h - 6).attr('text-anchor', i === data.length - 1 && !p.r ? 'end' : 'middle').text(label(data[i].date));
+    series.forEach(s => {
+      svg.append('path').datum(data).attr('fill', 'none').attr('stroke-width', data.length > 400 ? 1.2 : 2).style('stroke', s.c).attr('d', d3.line().x((d, i) => x(i)).y(d => y(d[s.f])));
+      if (data.length < 40) data.forEach((d, i) => svg.append('circle').attr('cx', x(i)).attr('cy', y(d[s.f])).attr('r', 3).style('fill', s.c));
+    });
+    // nhãn giá trị cuối đường, đẩy ra xa nhau để không đè chữ
+    const ends = series.map(s => { const v = data[data.length - 1][s.f]; return { v, y: y(v) }; }).sort((a, b) => a.y - b.y);
+    ends.forEach((e, i) => {
+      if (i && e.y - ends[i - 1].y < 16) e.y = ends[i - 1].y + 16;
+      svg.append('text').attr('x', w - m.r + 6).attr('y', e.y + 4).text(opt.fmt(Math.round(e.v)));
+    });
+    const cross = svg.append('line').attr('y1', m.t).attr('y2', h - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+    const tip = d3.select(el).append('div').attr('class', 'br-tip').attr('hidden', '');
+    svg.on('pointermove pointerdown', ev => {
+      const px = d3.pointer(ev)[0];
+      const i = Math.max(0, Math.min(data.length - 1, Math.round(x.invert(px))));
+      const d = data[i];
+      cross.style('display', null).attr('x1', x(i)).attr('x2', x(i));
+      tip.attr('hidden', null).text('');
+      tip.append('div').text(label(d.date) + (state.mode === 'd' ? '' : ' (đến ' + dmy(d.date) + ')'));
+      series.forEach(s => tip.append('div').text(s.name + ': ' + opt.fmt(Math.round(d[s.f]))));
+      const tw = tip.node().offsetWidth;
+      tip.style('top', m.t + 'px').style('left', (x(i) + 10 + tw > w ? x(i) - tw - 10 : x(i) + 10) + 'px');
+    }).on('pointerleave', () => { cross.style('display', 'none'); tip.attr('hidden', ''); });
+    addZoom(svg, data, m, x, h);
+  }
+
+  dash.draw('chart', el => lineChart(el, [{ f: 'ma20', c: C20, name: 'Trên MA20' }, { f: 'ma50', c: C50, name: 'Trên MA50' }], { h: 300, domain: [0, 100], ticks: 5, fmt: v => v + '%', refs: [30, 50], aria: 'Đường tỷ lệ mã trên MA20 và MA50 theo thời gian' }));
+  dash.draw('qbchart', el => lineChart(el, [{ f: 'qb', c: dash.colors[2], name: 'Quá bán' }], { h: 300, domain: [0, 100], ticks: 5, fmt: v => v + '%', aria: 'Đường tỷ lệ mã quá bán theo thời gian' }));
+  document.querySelectorAll('.br-kv').forEach(e => e.style.background = C20);
+  document.querySelectorAll('.br-kx').forEach(e => e.style.background = C50);
+  dash.draw('vnchart', el => lineChart(el, [{ f: 'v', c: C20, name: 'VN-Index' }, { f: 'e', c: C50, name: 'ExVin' }], { h: 300, ticks: 5, fmt: v => (v > 0 ? '+' : '') + num(v) + '%', refs: [0], data: rebased, aria: 'VN-Index và ExVin, phần trăm thay đổi so với đầu khoảng' }));
+  dash.draw('rows', el => {
+    syncDates();
+    el.replaceChildren();
+    view().slice().reverse().slice(0, 120).forEach(d => {
+      const tr = document.createElement('tr');
+      [label(d.date), fmt(d.ma20), fmt(d.ma50), fmt(d.qb), num(d.vni), num(d.ex)].forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+      el.appendChild(tr);
+    });
+  });
+
+  const redraw = () => ['chart', 'qbchart', 'vnchart', 'rows'].forEach(n => dash.draw(n));
+  const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', String(b === on)));
+  const modes = document.querySelectorAll('.br-mode'), ranges = document.querySelectorAll('.br-range');
+  modes.forEach(b => b.addEventListener('click', () => {
+    state.mode = b.dataset.mode; press(modes, b);
+    if (state.win) state.win = { from: state.win.from, to: state.win.to };
+    document.querySelectorAll('.br-ranges').forEach(e => e.hidden = state.mode !== 'd');
+    redraw();
+  }));
+  ranges.forEach(b => b.addEventListener('click', () => { state.n = +b.dataset.n; state.win = null; press(ranges, b); redraw(); }));
+  document.getElementById('br-reset').addEventListener('click', reset);
+  ['br-from', 'br-to'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+    const from = document.getElementById('br-from').value, to = document.getElementById('br-to').value;
+    if (from && to && full().filter(x => x.date >= from && x.date <= to).length >= 2) setWindow(from, to);
+  }));
+</script>
+</body>
+</html>
