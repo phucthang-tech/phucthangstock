@@ -500,12 +500,19 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
         +table('Đang báo bán',['Mã','Chỉ báo','Lý do','Giá mua','Giá lúc quét','Lãi, lỗ'],p.ban,r=>[r.ma,set(r.bo),r.lydo,price(r.giamua),price(r.gia),pct(r.lai)],'Chưa có lệnh bán.');
       box.hidden=false;
     }).catch(()=>{});
+    // Từ 9h ngày giao dịch kế tiếp, lệnh mua của phiên đã chốt chuyển xuống Đang giữ.
+    const next=new Date(d.date+'T09:00:00+07:00');
+    do next.setTime(next.getTime()+864e5);while([0,6].includes(next.getUTCDay()));
+    const moved=Date.now()>=next.getTime();
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
+    const named=(t,x)=>t+(x===today?' hôm nay ':' phiên ')+vn(x).slice(0,5);
     ['ptn','day'].forEach(bo=>{
       const of=k=>d[k].filter(r=>r.bo===bo).sort(k==='chuy'?(a,b)=>a.ma.localeCompare(b.ma):byDate);
-      let html=table('Mua hôm nay',['Mã','Kiểu','Giá mua','Cắt khi đóng cửa ≤','Chốt lời trên'],of('mua'),r=>[r.ma,r.loai,price(r.giamua),price(r.cat),price(r.muctieu)],'Hôm nay không có mã nào.');
+      const bought=moved?[]:of('mua'),held=moved?of('mua').concat(of('giu')).sort(byDate):of('giu');
+      let html=table(named('Mua',moved?today:d.date),['Mã','Kiểu','Giá mua','Cắt khi đóng cửa ≤','Chốt lời trên'],bought,r=>[r.ma,r.loai,price(r.giamua),price(r.cat),price(r.muctieu)],moved?'Lệnh mua mới chỉ ghi vào đây sau khi chốt phiên.':'Không có mã nào.');
       if(of('chuy').length)html+=table('Chú ý, chưa mua',['Mã','Giá','Tăng trong phiên'],of('chuy'),r=>[r.ma,price(r.gia),pct(r.tang)],'');
-      html+=table('Bán hôm nay',['Mã','Kiểu','Lý do','Giá mua','Giá bán','Lãi, lỗ'],of('ban'),r=>[r.ma,r.loai,r.lydo+(r.nua?' (nửa còn lại)':''),price(r.giamua),price(r.gia),pct(r.lai)],'Hôm nay không có lệnh bán.');
-      html+=table('Đang giữ',['Mã','Kiểu','Ngày mua','Giá mua','Giá nay','Lãi, lỗ','Cắt khi ≤','Chốt lời trên'],of('giu'),r=>[r.ma,r.loai+(r.nua?' · đã bán ½':''),vn(r.ngay).slice(0,5),price(r.giamua),price(r.gia),pct(r.lai),price(r.cat),price(r.muctieu)],'Không có mã đang giữ.');
+      html+=table(named('Bán',d.date),['Mã','Kiểu','Lý do','Giá mua','Giá bán','Lãi, lỗ'],of('ban'),r=>[r.ma,r.loai,r.lydo+(r.nua?' (nửa còn lại)':''),price(r.giamua),price(r.gia),pct(r.lai)],'Không có lệnh bán.');
+      html+=table('Đang giữ',['Mã','Kiểu','Ngày mua','Giá mua','Giá nay','Lãi, lỗ','Cắt khi ≤','Chốt lời trên'],held,r=>[r.ma,r.loai+(r.nua?' · đã bán ½':''),vn(r.ngay).slice(0,5),price(r.giamua),price(r.gia),pct(r.lai),price(r.cat),price(r.muctieu)],'Không có mã đang giữ.');
       document.getElementById('sig-'+bo).innerHTML=html;
     });
   }).catch(()=>{document.getElementById('sig-sum').textContent='Chưa tải được số liệu tín hiệu.'});
