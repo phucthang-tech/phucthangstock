@@ -54,6 +54,10 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
 .br-date{font:inherit;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px 8px}
 .br-sel{fill:var(--color-fg);opacity:.12;pointer-events:none}
 .br-legend{display:flex;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption)}
+.br-pick button{background:none;border:1px solid transparent;border-radius:6px;color:inherit;font:inherit;padding:4px 8px;cursor:pointer}
+.br-pick button:hover{border-color:var(--color-border-line)}
+.br-pick button[aria-pressed="true"]{border-color:var(--color-border-line);font-weight:700}
+.br-pick button.off{opacity:.4}
 .br-key{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
 .br-plot{position:relative;min-height:300px}
 .br-plot2{position:relative;min-height:140px}
@@ -102,7 +106,7 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
   </section>
   <section class="br-card" id="vnindex" data-embeddable>
     <h2>VN-Index và ExVin: thay đổi so với đầu khoảng đang xem</h2>
-    <div class="br-legend"><span><span class="br-key br-kv"></span>VN-Index</span><span><span class="br-key br-kx"></span>ExVin</span></div>
+    <div class="br-legend br-pick"><button type="button" data-line="v" aria-pressed="false" title="Bấm để chỉ xem VN-Index, bấm lại để xem cả hai"><span class="br-key br-kv"></span>VN-Index</button><button type="button" data-line="e" aria-pressed="false" title="Bấm để chỉ xem ExVin, bấm lại để xem cả hai"><span class="br-key br-kx"></span>ExVin</button></div>
     <div class="br-plot" data-draw="vnchart" data-source="breadth"></div>
     <p class="br-muted">ExVin là ước tính: lấy biến động VN-Index trừ phần của VIC và VHM theo tỷ trọng vốn hóa phiên trước. Đây không phải chỉ số chính thức. Tỷ trọng VIC và VHM phiên cuối: <b data-draw="wv">—</b>.</p>
   </section>
@@ -309,7 +313,15 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redr
   dash.draw('qbchart', el => lineChart(el, [{ f: 'qb', c: dash.colors[2], name: 'Quá bán' }], { h: 300, domain: [0, 100], ticks: 5, fmt: v => v + '%', refs: [10, 60, 70], zones: { hi: 60, lo: 10 }, aria: 'Đường tỷ lệ mã quá bán theo thời gian' }));
   document.querySelectorAll('.br-kv').forEach(e => e.style.background = C20);
   document.querySelectorAll('.br-kx').forEach(e => e.style.background = C50);
-  dash.draw('vnchart', el => lineChart(el, [{ f: 'v', c: C20, name: 'VN-Index' }, { f: 'e', c: C50, name: 'ExVin' }], { h: 300, ticks: 5, fmt: v => (v > 0 ? '+' : '') + num(v) + '%', refs: [0], data: rebased, aria: 'VN-Index và ExVin, phần trăm thay đổi so với đầu khoảng' }));
+  // bấm chú thích: chỉ hiện một đường; bấm lại đường đó: hiện cả hai
+  let only = null;
+  const picks = document.querySelectorAll('.br-pick button');
+  picks.forEach(b => b.addEventListener('click', () => {
+    only = only === b.dataset.line ? null : b.dataset.line;
+    picks.forEach(o => { o.setAttribute('aria-pressed', String(o.dataset.line === only)); o.classList.toggle('off', !!only && o.dataset.line !== only); });
+    dash.draw('vnchart');
+  }));
+  dash.draw('vnchart', el => lineChart(el, [{ f: 'v', c: C20, name: 'VN-Index' }, { f: 'e', c: C50, name: 'ExVin' }].filter(s => !only || s.f === only), { h: 300, ticks: 5, fmt: v => (v > 0 ? '+' : '') + num(v) + '%', refs: [0], data: rebased, aria: 'VN-Index và ExVin, phần trăm thay đổi so với đầu khoảng' }));
   dash.draw('rows', el => {
     syncDates();
     el.replaceChildren();
