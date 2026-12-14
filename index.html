@@ -516,6 +516,12 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
       else{renderLive(p);msg.textContent='Đã quét xong, giá đến '+p.gio+'.'}
       btn.disabled=false;
     };
+    // Từ 9h ngày giao dịch kế tiếp, lệnh mua của phiên đã chốt chuyển xuống Đang giữ.
+    const next=new Date(d.date+'T09:00:00+07:00');
+    do next.setTime(next.getTime()+864e5);while([0,6].includes(next.getUTCDay()));
+    const moved=Date.now()>=next.getTime();
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
+    const named=(t,x)=>t+(x===today?' hôm nay ':' phiên ')+vn(x).slice(0,5);
     ['ptn','day'].forEach(bo=>{
       const of=k=>d[k].filter(r=>r.bo===bo).sort(k==='chuy'?(a,b)=>a.ma.localeCompare(b.ma):byDate);
       const bought=moved?[]:of('mua'),held=moved?of('mua').concat(of('giu')).sort(byDate):of('giu');
