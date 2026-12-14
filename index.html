@@ -406,7 +406,9 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
   <div class="eyebrow">Chứng khoán Việt Nam · Giá đóng cửa</div>
   <h1>Tín hiệu <span class="hl">mua bán</span>.</h1>
   <p id="sig-sum">Đang tải số liệu…</p>
+  <p><span class="br-seg"><button type="button" onclick="location.reload()">↻ Tải lại dữ liệu</button></span></p>
   <div class="sg-lights" id="sig-lights"></div>
+  <section class="br-card sg-live" id="sig-live" hidden></section>
   <section class="br-card">
     <h2>Lọc cổ mạnh</h2>
     <p class="br-muted">Mua cổ phiếu đang vào xu hướng tăng. Không phụ thuộc đèn quá bán.</p>
@@ -457,6 +459,7 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
 .br.sig h3{margin:14px 0 4px;font-size:15px}
 .br.sig .fl-table th:last-child{text-align:right}
 .br.sig .fl-table td:first-child{font-weight:700}
+.sg-live{border-left:6px solid #f0cf2e;margin-bottom:var(--cds-gap-lg)}.sg-live[hidden]{display:none}
 .sg-up{color:#2bab5c}.sg-down{color:#e25545}
 .fl-table{border-collapse:collapse;width:100%;font-size:13px}
 .fl-table th,.fl-table td{border-bottom:1px solid var(--color-border-line);padding:6px 8px;text-align:right;white-space:nowrap}
@@ -488,6 +491,15 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
     const light=(name,open)=>'<div class="'+(open?'c3':'c1')+'"><span class="br-muted">Bắt đáy '+name+'</span><b>'+(open?'Đang mở':'Đang đóng')+'</b></div>';
     document.getElementById('sig-lights').innerHTML=light('Nhấn chìm',d.mo_nc)+light('Phân kỳ',d.mo_pk);
     const byDate=(a,b)=>b.ngay.localeCompare(a.ngay)||a.ma.localeCompare(b.ma);
+    const set=bo=>bo==='ptn'?'Lọc cổ mạnh':'Bắt đáy';
+    fetch('trongphien.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(p=>{
+      if(!p||p.date<=d.date)return;
+      const box=document.getElementById('sig-live');
+      box.innerHTML='<h2>Tạm tính trong phiên '+vn(p.date)+', quét lúc '+p.quet+'</h2><p class="br-muted">Theo giá tại thời điểm quét (nguồn '+p.nguon+'), chưa phải giá đóng cửa: tín hiệu có thể mất hoặc đổi khi hết phiên. Đèn Phân kỳ '+(p.mo_pk?'đang mở':'đang đóng')+', Nhấn chìm '+(p.mo_nc?'đang mở':'đang đóng')+'.</p>'
+        +table('Đang báo mua',['Mã','Chỉ báo','Kiểu','Giá lúc quét','Cắt khi đóng cửa ≤','Chốt lời trên'],p.mua,r=>[r.ma,set(r.bo),r.loai,price(r.gia),price(r.cat),price(r.muctieu)],'Chưa có mã nào.')
+        +table('Đang báo bán',['Mã','Chỉ báo','Lý do','Giá mua','Giá lúc quét','Lãi, lỗ'],p.ban,r=>[r.ma,set(r.bo),r.lydo,price(r.giamua),price(r.gia),pct(r.lai)],'Chưa có lệnh bán.');
+      box.hidden=false;
+    }).catch(()=>{});
     ['ptn','day'].forEach(bo=>{
       const of=k=>d[k].filter(r=>r.bo===bo).sort(k==='chuy'?(a,b)=>a.ma.localeCompare(b.ma):byDate);
       let html=table('Mua hôm nay',['Mã','Kiểu','Giá mua','Cắt khi đóng cửa ≤','Chốt lời trên'],of('mua'),r=>[r.ma,r.loai,price(r.giamua),price(r.cat),price(r.muctieu)],'Hôm nay không có mã nào.');
