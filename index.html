@@ -406,7 +406,7 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
   <div class="eyebrow">Chứng khoán Việt Nam · Giá đóng cửa</div>
   <h1>Tín hiệu <span class="hl">mua bán</span>.</h1>
   <p id="sig-sum">Đang tải số liệu…</p>
-  <p><span class="br-seg"><button type="button" onclick="location.reload()">↻ Tải lại dữ liệu</button></span></p>
+  <p><span class="br-seg"><button type="button" id="sig-reload" onclick="location.reload()">↻ Tải lại dữ liệu</button></span> <span class="br-muted" id="sig-msg" role="status"></span></p>
   <div class="sg-lights" id="sig-lights"></div>
   <section class="br-card sg-live" id="sig-live" hidden></section>
   <section class="br-card">
@@ -492,14 +492,30 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
     document.getElementById('sig-lights').innerHTML=light('Nhấn chìm',d.mo_nc)+light('Phân kỳ',d.mo_pk);
     const byDate=(a,b)=>b.ngay.localeCompare(a.ngay)||a.ma.localeCompare(b.ma);
     const set=bo=>bo==='ptn'?'Lọc cổ mạnh':'Bắt đáy';
-    fetch('trongphien.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(p=>{
+    const renderLive=p=>{
       if(!p||p.date<=d.date)return;
       const box=document.getElementById('sig-live');
       box.innerHTML='<h2>Tạm tính trong phiên '+vn(p.date)+', quét lúc '+p.quet+'</h2><p class="br-muted">Theo giá tại thời điểm quét (nguồn '+p.nguon+'), chưa phải giá đóng cửa: tín hiệu có thể mất hoặc đổi khi hết phiên. Đèn Phân kỳ '+(p.mo_pk?'đang mở':'đang đóng')+', Nhấn chìm '+(p.mo_nc?'đang mở':'đang đóng')+'.</p>'
         +table('Đang báo mua',['Mã','Chỉ báo','Kiểu','Giá lúc quét','Cắt khi đóng cửa ≤','Chốt lời trên'],p.mua,r=>[r.ma,set(r.bo),r.loai,price(r.gia),price(r.cat),price(r.muctieu)],'Chưa có mã nào.')
         +table('Đang báo bán',['Mã','Chỉ báo','Lý do','Giá mua','Giá lúc quét','Lãi, lỗ'],p.ban,r=>[r.ma,set(r.bo),r.lydo,price(r.giamua),price(r.gia),pct(r.lai)],'Chưa có lệnh bán.');
       box.hidden=false;
-    }).catch(()=>{});
+    };
+    fetch('trongphien.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(renderLive).catch(()=>{});
+    // Máy của chủ trang (mở một lần địa chỉ có ?may-quet=1): nút này quét lại giá ngay. Người khác chỉ tải lại trang.
+    if(new URLSearchParams(location.search).has('may-quet'))localStorage.setItem('mayQuet','1');
+    if(localStorage.getItem('mayQuet')){
+      const btn=document.getElementById('sig-reload'),msg=document.getElementById('sig-msg');
+      btn.onclick=async()=>{
+        btn.disabled=true;msg.textContent='Đang quét giá, chờ khoảng nửa phút…';
+        try{
+          const r=await fetch('http://127.0.0.1:8799/quet',{method:'POST'}),p=await r.json();
+          if(!r.ok)msg.textContent='Không quét được: '+p.loi;
+          else if(p.date<=d.date)msg.textContent='Phiên '+vn(p.date)+' đã có số chốt, xem các bảng bên dưới.';
+          else{renderLive(p);msg.textContent='Đã quét xong, giá đến '+p.gio+'.'}
+        }catch(e){msg.textContent='Không gọi được chương trình quét. Mở tệp "Bat quet" trên máy rồi bấm lại.'}
+        btn.disabled=false;
+      };
+    }
     // Từ 9h ngày giao dịch kế tiếp, lệnh mua của phiên đã chốt chuyển xuống Đang giữ.
     const next=new Date(d.date+'T09:00:00+07:00');
     do next.setTime(next.getTime()+864e5);while([0,6].includes(next.getUTCDay()));
