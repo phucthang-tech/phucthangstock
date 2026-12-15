@@ -513,16 +513,24 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
       box.hidden=false;
     };
     fetch('trongphien.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(renderLive).catch(()=>{});
-    // Bấm nút là quét lại giá qua chương trình trên máy chủ trang. Máy không có chương trình thì chỉ tải lại trang.
+    // Bấm nút: quét lại giá qua chương trình trên máy chủ trang (chưa mở thì mở ẩn rồi quét, quét xong nó tự tắt).
+    // Máy khác, hoặc máy chưa bật chế độ này (mở địa chỉ có ?may-quet=1 một lần), chỉ tải lại trang.
+    if(new URLSearchParams(location.search).has('may-quet'))localStorage.setItem('mayQuet','1');
     const btn=document.getElementById('sig-reload'),msg=document.getElementById('sig-msg');
+    const call=()=>fetch('http://127.0.0.1:8799/quet',{method:'POST'}),wait=ms=>new Promise(r=>setTimeout(r,ms));
     btn.onclick=async()=>{
       btn.disabled=true;msg.textContent='Đang quét giá, chờ 1–2 phút…';
-      let r,p;
-      try{r=await fetch('http://127.0.0.1:8799/quet',{method:'POST'});p=await r.json();localStorage.setItem('mayQuet','1')}
+      let r;
+      try{r=await call()}
       catch(e){
         if(!localStorage.getItem('mayQuet'))return location.reload();
-        msg.textContent='Không gọi được chương trình quét. Mở tệp "Bat quet" trên máy rồi bấm lại.';btn.disabled=false;return;
+        msg.textContent='Đang mở chương trình quét…';
+        location.href='ptscan:start';
+        for(let i=0;i<40&&!r;i++){await wait(1000);try{r=await call()}catch(e){}}
+        if(!r){msg.textContent='Chưa mở được chương trình quét. Hãy cho phép trình duyệt mở ứng dụng rồi bấm lại.';btn.disabled=false;return}
+        msg.textContent='Đang quét giá, chờ 1–2 phút…';
       }
+      const p=await r.json();localStorage.setItem('mayQuet','1');
       if(!r.ok)msg.textContent='Không quét được: '+p.loi;
       else if(p.date<=d.date)msg.textContent='Phiên '+vn(p.date)+' đã có số chốt, xem các bảng bên dưới.';
       else{renderLive(p);msg.textContent='Đã quét xong, giá đến '+p.gio+'.'}
