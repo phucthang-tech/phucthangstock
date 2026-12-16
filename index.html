@@ -507,12 +507,18 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
     const renderLive=p=>{
       if(!p||p.date<=d.date)return;
       const box=document.getElementById('sig-live');
-      box.innerHTML='<h2>Tạm tính trong phiên '+vn(p.date)+', quét lúc '+p.quet+'</h2><p class="br-muted">Theo giá tại thời điểm quét (nguồn '+p.nguon+'), chưa phải giá đóng cửa: tín hiệu có thể mất hoặc đổi khi hết phiên. Đèn Phân kỳ '+(p.mo_pk?'đang mở':'đang đóng')+', Nhấn chìm '+(p.mo_nc?'đang mở':'đang đóng')+'.</p>'
+      box.innerHTML='<h2>Tạm tính trong phiên '+vn(p.date)+', quét lúc '+p.quet+(p.gio?' (giá đến '+p.gio+')':'')+'</h2><p class="br-muted">Theo giá tại thời điểm quét (nguồn '+p.nguon+'), chưa phải giá đóng cửa: tín hiệu có thể mất hoặc đổi khi hết phiên. Đèn Phân kỳ '+(p.mo_pk?'đang mở':'đang đóng')+', Nhấn chìm '+(p.mo_nc?'đang mở':'đang đóng')+'.</p>'
         +table('Đang báo mua',['Mã','Chỉ báo','Kiểu','Giá lúc quét','Cắt khi đóng cửa ≤','Chốt lời trên'],p.mua,r=>[r.ma,set(r.bo),r.loai,price(r.gia),price(r.cat),price(r.muctieu)],'Chưa có mã nào.')
         +table('Đang báo bán',['Mã','Chỉ báo','Lý do','Giá mua','Giá lúc quét','Lãi, lỗ'],p.ban,r=>[r.ma,set(r.bo),r.lydo,price(r.giamua),price(r.gia),pct(r.lai)],'Chưa có lệnh bán.');
       box.hidden=false;
     };
-    fetch('trongphien.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(renderLive).catch(()=>{});
+    fetch('trongphien.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(p=>{
+      renderLive(p);
+      if(sessionStorage.getItem('vuaQuet')&&p){
+        sessionStorage.removeItem('vuaQuet');
+        document.getElementById('sig-msg').textContent='Đã cập nhật xong: quét lúc '+p.quet+(p.gio?', giá đến '+p.gio:'')+'.';
+      }
+    }).catch(()=>{});
     // Bấm nút trên máy chủ trang: mở chương trình quét (ptscan:), nó đăng bản mới lên web rồi tự thoát;
     // trang chờ bản mới rồi tải lại. Máy khác, hoặc máy chưa mở địa chỉ có ?may-quet=1, chỉ tải lại trang.
     if(new URLSearchParams(location.search).has('may-quet'))localStorage.setItem('mayQuet','1');
@@ -529,7 +535,7 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
       for(let i=0;i<50;i++){
         await new Promise(r=>setTimeout(r,6000));
         const now=await stamp().catch(()=>null);
-        if(before&&now&&now!==before)return location.reload();
+        if(before&&now&&now!==before){sessionStorage.setItem('vuaQuet','1');return location.reload();}
       }
       msg.textContent='Sau 5 phút chưa thấy số mới. Có thể hôm nay nghỉ giao dịch hoặc quét bị lỗi.';btn.disabled=false;
     };
