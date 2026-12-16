@@ -507,6 +507,7 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
     const renderLive=p=>{
       if(!p||p.date<=d.date)return;
       const box=document.getElementById('sig-live');
+      document.getElementById('sig-sum').textContent='Phiên '+vn(p.date)+' (tạm tính, giá đến '+(p.gio||p.quet)+') · quét '+p.soma+' mã · tỷ lệ mã quá bán '+String(p.quaban).replace('.',',')+'% (trong 300 mã thanh khoản cao nhất).';
       box.innerHTML='<h2>Tạm tính trong phiên '+vn(p.date)+', quét lúc '+p.quet+(p.gio?' (giá đến '+p.gio+')':'')+'</h2><p class="br-muted">Theo giá tại thời điểm quét (nguồn '+p.nguon+'), chưa phải giá đóng cửa: tín hiệu có thể mất hoặc đổi khi hết phiên. Đèn Phân kỳ '+(p.mo_pk?'đang mở':'đang đóng')+', Nhấn chìm '+(p.mo_nc?'đang mở':'đang đóng')+'.</p>'
         +table('Đang báo mua',['Mã','Chỉ báo','Kiểu','Giá lúc quét','Cắt khi đóng cửa ≤','Chốt lời trên'],p.mua,r=>[r.ma,set(r.bo),r.loai,price(r.gia),price(r.cat),price(r.muctieu)],'Chưa có mã nào.')
         +table('Đang báo bán',['Mã','Chỉ báo','Lý do','Giá mua','Giá lúc quét','Lãi, lỗ'],p.ban,r=>[r.ma,set(r.bo),r.lydo,price(r.giamua),price(r.gia),pct(r.lai)],'Chưa có lệnh bán.');
